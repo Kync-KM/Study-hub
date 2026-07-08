@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เทอม 1/2569 — Study Hub</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#171b2e; --panel2:#1e2338; --text:#e8e9f3; --muted:#9aa0bd;
+    --accent:#7c9cff; --accent2:#ff9c7c; --ok:#7cffb0; --warn:#ffd27c; --border:#2a3050;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Sarabun","Noto Sans Thai","Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.65;}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg) 80%,transparent);padding:14px 16px 6px;}
+  h1{font-size:1.15rem;margin:0 0 10px;color:var(--text);}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:10px;}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px;}
+  nav button{background:var(--panel);color:var(--muted);border:1px solid var(--border);padding:8px 12px;border-radius:20px;font-size:.85rem;cursor:pointer;white-space:nowrap;}
+  nav button.active{background:var(--accent);color:#0f1220;border-color:var(--accent);font-weight:600;}
+  main{padding:8px 16px 60px;max-width:900px;margin:0 auto;}
+  section{display:none;}
+  section.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:14px;}
+  .card h2{margin-top:0;font-size:1.05rem;color:var(--accent);}
+  .card h3{font-size:.95rem;color:var(--text);margin-bottom:6px;}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin:10px 0;}
+  th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);color:var(--accent);}
+  .tag{display:inline-block;background:var(--panel2);color:var(--warn);border-radius:6px;padding:1px 8px;font-size:.75rem;margin-left:6px;}
+  .warn-box{background:#2a1f14;border:1px solid #4a3a1e;color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.85rem;margin:10px 0;}
+  .ok-box{background:#14261f;border:1px solid #244a3a;color:var(--ok);border-radius:10px;padding:10px 12px;font-size:.85rem;margin:10px 0;}
+  ul,ol{padding-left:1.3em;font-size:.9rem;}
+  li{margin-bottom:6px;}
+  .checklist label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--border);font-size:.9rem;cursor:pointer;}
+  .checklist input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;}
+  .checklist input:checked + span{text-decoration:line-through;color:var(--muted);}
+  .progress{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:8px 0 14px;}
+  .progress > div{height:100%;background:var(--accent);transition:width .3s;}
+  .subtabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+  .subtabs button{background:var(--panel2);color:var(--muted);border:1px solid var(--border);padding:5px 10px;border-radius:8px;font-size:.78rem;cursor:pointer;}
+  .subtabs button.active{background:var(--accent2);color:#0f1220;border-color:var(--accent2);font-weight:600;}
+  .subpanel{display:none;}
+  .subpanel.active{display:block;}
+  code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:.85em;}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px;}
+  a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 เทอม 1/2569 — Study Hub</h1>
+  <div class="sub">อัปเดตล่าสุด 8 ก.ค. 2569 · กด reload เพื่อดูล่าสุด · เช็คลิสจำการติ๊กในเครื่องนี้เท่านั้น</div>
+  <nav id="mainNav"></nav>
+</header>
+
+<main id="mainContent"></main>
+
+<footer>ทำโดย Claude สำหรับใช้ส่วนตัว — ไม่มีการเชื่อมต่อฐานข้อมูลใด ๆ ข้อมูลทั้งหมดอยู่ในไฟล์นี้ไฟล์เดียว</footer>
+
+<script>
+// ---------- DATA ----------
+const examRows = [
+  ["002503 อารยธรรมไทยฯ","22 ส.ค. 12:00-14:00","10 ต.ค. 12:00-14:00"],
+  ["254251 โครงสร้างข้อมูล","27 ส.ค. 11:30-14:30","15 ต.ค. 11:30-14:30"],
+  ["254261 สถาปัตยกรรมคอมพิวเตอร์","26 ส.ค. 11:30-14:30","26 ต.ค. 11:30-14:30"],
+  ["254274 การโปรแกรมภาษาไพทอน","28 ส.ค. 15:00-18:00","16 ต.ค. 15:00-18:00"],
+  ["254276 คณิตศาสตร์เต็มหน่วยฯ","25 ส.ค. 15:00-18:00","20 ต.ค. 15:00-18:00"],
+  ["255121 สถิติวิเคราะห์","25 ส.ค. 08:00-11:00 (SC1-214)","14 ต.ค. 08:00-11:00 (SC1-214)"]
+];
+
+const timetable = [
+  ["อังคาร","10:00-11:50","002503 อารยธรรมไทยฯ","QS3301"],
+  ["อังคาร","13:00-14:50","254251 โครงสร้างข้อมูล","SC2-414"],
+  ["อังคาร","15:00-16:50","254276 คณิตศาสตร์ฯ (บรรยาย)","SC2-207"],
+  ["พุธ","08:00-09:50","255121 สถิติวิเคราะห์ (บรรยาย)","SC1-213"],
+  ["พุธ","15:00-16:50","254261 สถาปัตยกรรมคอมพิวเตอร์","SC2-208"],
+  ["พฤหัสบดี","08:00-09:50","002503 อารยธรรมไทยฯ","QS3301"],
+  ["พฤหัสบดี","10:00-11:50","254261 สถาปัตยกรรมคอมพิวเตอร์","SC2-414"],
+  ["พฤหัสบดี","13:00-14:50","254251 โครงสร้างข้อมูล","SC2-414"],
+  ["พฤหัสบดี","15:00-16:50","254276 คณิตศาสตร์ฯ (ปฏิบัติ)","SC2-414"],
+  ["ศุกร์","08:00-11:50","254274 การโปรแกรมภาษาไพทอน","SC2-414"],
+  ["ศุกร์","13:00-14:50","255121 สถิติวิเคราะห์ (ปฏิบัติ)","SC1-213"]
+];
+
+const checklistWeeks = [
+  {title:"สัปดาห์ที่ 1 (3-9 ส.ค.)", items:[
+    "Thai Civ: ขอสไลด์/เอกสารจากอาจารย์ แล้วเริ่มอ่านทั้งหมด",
+    "Data Structures: ทวน Python พื้นฐาน + โครงสร้างข้อมูลของ Python (สัปดาห์ 1-2)",
+    "Data Structures: Linked List (สัปดาห์ 3)",
+    "Discrete Math: Logic (สัปดาห์ 1-2)",
+    "Discrete Math: Set (สัปดาห์ 2-3)",
+    "Comp Arch: Computer Organization + Numeric Representation (สัปดาห์ 1-2)",
+    "Stats: บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับสถิติ"
+  ]},
+  {title:"สัปดาห์ที่ 2 (10-16 ส.ค.)", items:[
+    "Stats: บทที่ 2 ความน่าจะเป็นและการแจกแจง (เนื้อหาเยอะสุด)",
+    "Discrete Math: Relation & Function (สัปดาห์ 4)",
+    "Discrete Math: Induction + Recurrence Relation (สัปดาห์ 5)",
+    "Data Structures: Stack (สัปดาห์ 4), Queue (สัปดาห์ 5), Recursion (สัปดาห์ 6)",
+    "Comp Arch: Binary Arithmetic, Floating-point, Character Representation (สัปดาห์ 3-5)",
+    "Thai Civ: ทวนต่อ + ทำโจทย์/quiz เก่าถ้ามี"
+  ]},
+  {title:"สัปดาห์ที่ 3 (17-21 ส.ค.) — 18-20 งดเรียน = เวลาอ่านฟรี", items:[
+    "Stats: บทที่ 3 การประมาณค่า + ทวนรวมบทที่ 1-3",
+    "Discrete Math: Number Theory Part 1-2 (สัปดาห์ 7-8) + ทำโจทย์ย้อนหลัง",
+    "Data Structures: Sorting (สัปดาห์ 7) + ทำโจทย์ทวนสัปดาห์ 1-7",
+    "Comp Arch: Boolean Logic (สัปดาห์ 6-8) + ทำโจทย์วงจรตรรกะ",
+    "Thai Civ: อ่านสรุปรอบสุดท้าย (สอบวันเสาร์ที่ 22)",
+    "Python: ถามขอบเขตเนื้อหาสอบจากอาจารย์"
+  ]},
+  {title:"สัปดาห์สอบ (22-28 ส.ค.)", items:[
+    "เสาร์ 22 — สอบ Thai Civ 12:00-14:00",
+    "อ. 25 เช้า — สอบ Stats 08:00-11:00",
+    "อ. 25 เย็น — สอบ Discrete Math 15:00-18:00 (วันหนัก 2 สอบ)",
+    "พ. 26 — สอบ Comp Arch 11:30-14:30",
+    "พฤ. 27 — สอบ Data Structures 11:30-14:30",
+    "ศ. 28 — สอบ Python 15:00-18:00 (จบกลางภาค)"
+  ]}
+];
+
+// Course content: keep as HTML strings for full formatting control
+const courses = {
+  stats: {
+    name: "สถิติวิเคราะห์ 255121",
+    color:"#7cffb0",
+    tabs: {
+      summary: `
+        <h3>บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับสถิติ</h3>
+        <ul>
+          <li>นิยามหลัก: ประชากร (จำกัด/อนันต์), ตัวอย่าง, พารามิเตอร์ vs ค่าสถิติ, ตัวแปรเชิงคุณภาพ/เชิงปริมาณ, ตัวแปรไม่ต่อเนื่อง/ต่อเนื่อง</li>
+          <li>สถิติเชิงพรรณนา vs เชิงอนุมาน</li>
+        </ul>
+        <table><tr><th>มาตรา</th><th>ลักษณะ</th><th>ตัวอย่าง</th></tr>
+          <tr><td>นามบัญญัติ</td><td>จำแนกกลุ่ม เทียบไม่ได้</td><td>เพศ, หมู่เลือด, รหัสนิสิต</td></tr>
+          <tr><td>เรียงอันดับ</td><td>เรียงอันดับได้ แต่บวกลบไม่ได้</td><td>ความพึงพอใจ, ตำแหน่งวิชาการ</td></tr>
+          <tr><td>อันตรภาค</td><td>บวกลบได้ ไม่มีศูนย์แท้</td><td>อุณหภูมิ, GPA</td></tr>
+          <tr><td>อัตราส่วน</td><td>บวกลบคูณหารได้ มีศูนย์แท้</td><td>น้ำหนัก, ส่วนสูง, รายได้</td></tr>
+        </table>
+        <ul>
+          <li>สุ่มตัวอย่าง: ไม่อาศัยความน่าจะเป็น (บังเอิญ/เจาะจง/โควตา/สโนว์บอล) vs อาศัยความน่าจะเป็น (อย่างง่าย/มีระบบ k=N/n/ชั้นภูมิ/จัดกลุ่ม)</li>
+          <li>ค่ากลาง: เฉลี่ยเลขคณิต, มัธยฐาน, ฐานนิยม (ข้อมูลดิบ+แจกแจงความถี่)</li>
+          <li>ตำแหน่ง: ควอร์ไทล์ / เดไซล์ / เปอร์เซ็นไทล์</li>
+          <li>การกระจาย: พิสัย, IQR, ส่วนเบี่ยงเบนเฉลี่ย, ความแปรปรวน, SD, CV, box plot</li>
+        </ul>
+        <h3>บทที่ 2 ความน่าจะเป็นเบื้องต้น (Part 1)</h3>
+        <ul>
+          <li>การทดลองสุ่ม, ปริภูมิตัวอย่าง, เหตุการณ์, Permutation, Combination</li>
+          <li>P(∅)=0, P(A)+P(A')=1, P(A∪B)=P(A)+P(B)-P(A∩B) (ทั่วไป) หรือ P(A)+P(B) (แยกจากกัน)</li>
+          <li>ความน่าจะเป็นมีเงื่อนไข, เหตุการณ์อิสระ, ทฤษฎีเบย์ + total probability</li>
+          <li>ตัวแปรสุ่ม, ค่าคาดหวัง, ความแปรปรวนของตัวแปรสุ่ม</li>
+        </ul>
+        <div class="warn-box">⚠️ ไฟล์ที่มียังไม่ครอบคลุม Binomial / Poisson / Normal distribution และบทที่ 3 (การประมาณค่า) แม้จะอยู่ในขอบเขตสอบ — ควรขอสไลด์เพิ่ม</div>
+      `,
+      points: `
+        <p>ข้อสอบเก่าปี 2567: 11 ข้อ 105 คะแนน (40%)</p>
+        <table><tr><th>ข้อ</th><th>หัวข้อ</th><th>รูปแบบ</th></tr>
+          <tr><td>1-2</td><td>มาตราการวัด + ประเภทข้อมูล</td><td>จำแนกจากแบบสอบถามตัวอย่าง</td></tr>
+          <tr><td>2-3</td><td>ค่ากลาง/การกระจาย</td><td>เฉลี่ย มัธยฐาน ฐานนิยม SD ควอร์ไทล์ เดไซล์</td></tr>
+          <tr><td>4</td><td>ความน่าจะเป็นจากเซต 3 เหตุการณ์</td><td>กีฬา 3 ชนิด</td></tr>
+          <tr><td>5</td><td>ทฤษฎีเบย์</td><td>โรค + ผลตรวจ</td></tr>
+          <tr><td>6</td><td>ทวินาม (Binomial)</td><td>สินค้าไม่ได้คุณภาพ</td></tr>
+          <tr><td>7</td><td>ปัวส์ซอง (Poisson)</td><td>เหตุการณ์เฉลี่ยต่อหน่วยเวลา</td></tr>
+          <tr><td>8</td><td>ปกติ (Normal)</td><td>หากำไร/ความน่าจะเป็นช่วง</td></tr>
+          <tr><td>9</td><td>ช่วงความเชื่อมั่นค่าเฉลี่ย+ความแปรปรวน</td><td>n=30</td></tr>
+          <tr><td>10</td><td>ช่วงความเชื่อมั่นผลต่างค่าเฉลี่ย (paired)</td><td>ก่อน-หลังอบรม</td></tr>
+          <tr><td>11</td><td>ช่วงความเชื่อมั่นสัดส่วน+ผลต่าง</td><td>ชาย vs หญิง</td></tr>
+        </table>
+        <div class="ok-box">เก็บให้ได้แน่ๆ: ข้อ 1-5 (มีสไลด์ครบ) ส่วนข้อ 6-11 ต้องหาสไลด์เพิ่ม</div>
+      `,
+      practice: `
+        <p><b>จากแบบฝึกหัดบทที่ 1:</b></p>
+        <ol>
+          <li>ราคาผักกาดขาว 12 ตลาด: 13 14 15 16 13 15 17 16 12 14 13 15 — หาฐานนิยม มัธยฐาน ค่าเฉลี่ย ความแปรปรวน CV Q1 P75 IQR</li>
+          <li>น้ำหนักโคนม 8 ตัว: 95 82 104 79 88 95 75 78 — เฉลี่ย มัธยฐาน ฐานนิยม เดไซล์ที่4 SD</li>
+          <li>เวลารอธนาคาร 80 คน (ตารางแจกแจงความถี่ 11-20...51-60) — เฉลี่ย มัธยฐาน ฐานนิยม D8 P75 SD</li>
+        </ol>
+        <p><b>จากบทที่ 2 ท้ายบท:</b></p>
+        <ol>
+          <li>ผู้ขอกู้ธนาคาร แบ่งเพศ×ช่วงอายุ — P(หญิง), P(อายุ25-39), P(ชาย∩อายุ25-39), P(หญิง|อายุ25-39)</li>
+          <li>ชิ้นส่วนจาก 3 บริษัท A70% B20% C10% ของเสีย 0.1%/1%/2% — P(เสีย) และ P(มาจาก B|เสีย) ด้วยเบย์</li>
+        </ol>
+      `,
+      confusion: `
+        <ul>
+          <li>นามบัญญัติ vs เรียงอันดับ: เรียงอันดับได้แต่บวกลบไม่ได้ = เรียงอันดับ ไม่ใช่นามบัญญัติ</li>
+          <li>อันตรภาค vs อัตราส่วน: เช็คว่ามี "ศูนย์แท้" หรือไม่ (0°C ≠ ไม่มีความร้อนเลย)</li>
+          <li>สุ่มมีระบบ: ถ้า N หาร n ไม่ลงตัว ขนาดตัวอย่างไม่แน่นอน</li>
+          <li>P(A∪B) ทั่วไป vs แยกจากกัน: เช็ค overlap ก่อนเสมอ</li>
+          <li>โจทย์เซต 3 เหตุการณ์: วาด Venn diagram แยก "เฉพาะ" ก่อนคำนวณ ไม่งั้นนับซ้ำ/นับขาด</li>
+          <li>ทฤษฎีเบย์: สับสน P(A|B) กับ P(B|A) บ่อยมาก เขียนสัญลักษณ์ก่อนแทนสูตรทุกครั้ง</li>
+        </ul>
+      `
+    }
+  },
+  discrete: {
+    name: "Discrete Math 254276",
+    color:"#ffd27c",
+    tabs: {
+      summary: `
+        <h3>Logic Part 1</h3>
+        <ul>
+          <li>ประพจน์ = ระบุค่าความจริงได้ (จริง/เท็จ อย่างเดียว) — คำถาม/ความเห็น/คำสั่งไม่ใช่ประพจน์</li>
+          <li>ตัวดำเนินการ 6 ตัว: AND, OR, NOT, XOR, Implication (→), Biconditional (↔)</li>
+          <li>Converse (Q→P), Inverse (¬P→¬Q), Contrapositive (¬Q→¬P — สมมูลกับต้นฉบับเสมอ)</li>
+          <li>ตารางค่าความจริง: จำนวนกรณี = 2ⁿ</li>
+          <li>ลำดับ: NOT > AND > OR > Implication > Biconditional</li>
+        </ul>
+        <h3>Logic Part 2</h3>
+        <ul>
+          <li>Logical Equivalence (≡): พิสูจน์ด้วยตาราง หรือกฎทางตรรกศาสตร์ (De Morgan, Distributive, Identity ฯลฯ)</li>
+          <li>Tautology: จริงทุกกรณี — ตรวจสอบได้ 4 วิธี (ตาราง/กฎ/ยกตัวอย่างเท็จ/วิธีขัดแย้ง)</li>
+          <li>Contradiction: เท็จทุกกรณี — ถ้า A เป็น tautology แล้ว ~A เป็น contradiction เสมอ</li>
+          <li>ตัวบ่งปริมาณ: ∀ (for all) และ ∃ (for some) — รวมถึงแบบ 2 ตัวแปร ลำดับมีผลต่อความหมาย</li>
+        </ul>
+        <h3>Chapter 3 — Relation & Function</h3>
+        <table><tr><th>คุณสมบัติ</th><th>เงื่อนไข</th></tr>
+          <tr><td>สะท้อน (Reflexive)</td><td>(a,a)∈R ทุก a</td></tr>
+          <tr><td>สมมาตร (Symmetric)</td><td>(a,b)∈R → (b,a)∈R</td></tr>
+          <tr><td>ปฏิสมมาตร (Antisymmetric)</td><td>(a,b)และ(b,a)∈R → a=b</td></tr>
+          <tr><td>ถ่ายทอด (Transitive)</td><td>(a,b)และ(b,c)∈R → (a,c)∈R</td></tr>
+        </table>
+        <ul>
+          <li>จำนวนความสัมพันธ์จาก A ไป B = 2^(n×m)</li>
+          <li>ฟังก์ชัน: ตัวหน้าเดียวกันต้องจับคู่ตัวหลังเดียวเท่านั้น</li>
+          <li>Injective (ไม่ซ้ำปลายทาง) / Surjective (ครบ co-domain) / Bijective (ทั้งคู่ → หา inverse ได้)</li>
+          <li>Function operators: f+g, f-g, fg, f/g และ composition g∘f</li>
+        </ul>
+        <div class="warn-box">⚠️ Number Theory (สัปดาห์ 7-8) ยังไม่มีสไลด์ แต่อยู่ในขอบเขตสอบกลางภาค</div>
+      `,
+      points: `
+        <ul>
+          <li>ตารางค่าความจริง 3-4 ตัวแปร (ระวังลำดับ)</li>
+          <li>พิสูจน์ equivalence/tautology/contradiction ด้วยกฎทางตรรกศาสตร์ (เน้นเป็นพิเศษในสไลด์)</li>
+          <li>Converse/Inverse/Contrapositive ของ if-then</li>
+          <li>ตัวบ่งปริมาณ 1-2 ตัว หาค่าความจริงเมื่อกำหนดเอกภพสัมพัทธ์</li>
+          <li>ตรวจคุณสมบัติความสัมพันธ์จากเซตคู่อันดับ</li>
+          <li>ระบุฟังก์ชัน + domain/co-domain/range</li>
+          <li>Injective/surjective/bijective + inverse function</li>
+          <li>Function composition และ operators</li>
+        </ul>
+      `,
+      practice: `
+        <ol>
+          <li>f:A→A, A={a,b,c}: f(a)=b,f(b)=c,f(c)=a; g:A→B={1,2,3}: g(a)=3,g(b)=2,g(c)=1 — หา g∘f</li>
+          <li>f={(1,2),(3,8),(5,6),(7,9)}, g={(1,6),(2,5),(3,4),(7,3)} — หา f+g, f-g, fg, f/g</li>
+          <li>f(Linda)=Moscow, f(Max)=Boston, f(Kathy)=HongKong, f(Peter)=Sidney, f(Helena)=NewYork — หา f⁻¹ (ต้องเช็คอะไรก่อน?)</li>
+          <li>p → (q ∨ ~p) เป็นสัจนิรันดร์หรือไม่ (ทำ 2 วิธีเทียบกัน)</li>
+          <li>พิสูจน์ (p∧q)∨r ≡ (p∨r)∧(q∨r) ด้วยกฎทางตรรกศาสตร์</li>
+          <li>เขียน "สำหรับ x ทุกจำนวน ถ้า x เป็นจำนวนเต็ม แล้ว x เป็นจำนวนจริง" เป็นสัญลักษณ์ตัวบ่งปริมาณ</li>
+        </ol>
+      `,
+      confusion: `
+        <ul>
+          <li>XOR ≠ OR: XOR จริงเมื่อค่าต่างกันเท่านั้น</li>
+          <li>Converse vs Contrapositive: Contrapositive ปฏิเสธทั้งคู่แล้วสลับที่ (สมมูลเสมอ), Converse แค่สลับที่ (ไม่สมมูล)</li>
+          <li>วิธีขัดแย้งพิสูจน์ tautology: สมมติเป็น "เท็จ" ก่อน ไม่ใช่จริง แล้วดูว่าขัดแย้งไหม</li>
+          <li>สมมาตร/ปฏิสมมาตร ไม่ใช่ตรงข้ามกันเสมอไป — เป็นได้ทั้งคู่พร้อมกันก็ได้</li>
+          <li>ฟังก์ชัน: ตัวหน้าเดียวกันแต่ตัวหลังต่างกัน แม้แค่คู่เดียว = ไม่ใช่ฟังก์ชันทันที</li>
+          <li>Injective ดูที่ domain (ห้ามซ้ำ), Surjective ดูที่ co-domain (ต้องครบ) — คนละมุมมอง</li>
+          <li>หา inverse function ได้ก็ต่อเมื่อ bijective เท่านั้น</li>
+        </ul>
+      `
+    }
+  },
+  comparch: {
+    name: "Computer Architecture 254261",
+    color:"#7cd4ff",
+    tabs: {
+      summary: `
+        <h3>Unit 1-2: Intro + Information & Computation</h3>
+        <ul>
+          <li>High-level (C++) → Assembly → Machine code</li>
+          <li>Hardware: หน่วยประมวลผล, หน่วยความจำ, บัส, หน่วยควบคุม I/O</li>
+          <li>Moore's Law: ทรานซิสเตอร์เพิ่มเป็น 2 เท่าทุก ~2 ปี</li>
+          <li>Symbol vs Alphabet, Bit, Bit String (nibble=4bit, byte=8bit), Encoding/Decoding</li>
+        </ul>
+        <h3>Unit 3: Numeric Representation (เนื้อหาแน่นสุด)</h3>
+        <ul>
+          <li>Non-positioning (Tally, Egyptian — ไม่มี 0) vs Positioning (Roman — ไม่มี 0, Hindu-Arabic — มี 0)</li>
+          <li>Base conversion: Decimal / Binary / Hexadecimal</li>
+          <li>Bit 0 = LSB, บิตซ้ายสุด = MSB; Word 80x86 = 16-bit (LO byte + HO byte)</li>
+        </ul>
+        <table><tr><th>แบบ</th><th>จุดเด่น</th><th>ตัวอย่าง -42 (8-bit)</th></tr>
+          <tr><td>Signed magnitude</td><td>บิตซ้าย=เครื่องหมาย</td><td>1010 1010</td></tr>
+          <tr><td>1's complement</td><td>negate=complement ทุกบิต</td><td>1101 0101</td></tr>
+          <tr><td>2's complement</td><td>negate=complement แล้ว+1 (มาตรฐานจริง)</td><td>1101 0110</td></tr>
+        </table>
+        <ul>
+          <li>Signed magnitude / 1's comp มีเลข 0 สองแบบ — 2's complement มีศูนย์เดียว จึงเป็นมาตรฐาน</li>
+          <li>Range: unsigned 0~2ⁿ-1, signed mag/1's comp -(2ⁿ⁻¹-1)~2ⁿ⁻¹-1, 2's comp -2ⁿ⁻¹~2ⁿ⁻¹-1</li>
+          <li>Sign extension (เติมบิตเครื่องหมายเดิม) vs Zero extension (เติม 0 เสมอ)</li>
+          <li>BCD: เข้ารหัสแต่ละหลักฐานสิบด้วยไบนารี 4 บิต</li>
+        </ul>
+        <div class="warn-box">⚠️ Floating-point, Character encoding (ASCII), Boolean Logic/วงจร (สัปดาห์ 4-8) ยังไม่มีสไลด์ในโฟลเดอร์</div>
+      `,
+      points: `
+        <ul>
+          <li>แปลงเลขฐาน (decimal↔binary↔hex) รวมทศนิยม</li>
+          <li>หา 2's/1's complement/signed magnitude ของเลขที่กำหนด (ไปกลับ)</li>
+          <li>บอก range เมื่อกำหนด n บิต</li>
+          <li>อธิบายทำไม 2's complement เป็นมาตรฐาน</li>
+          <li>Sign extension vs Zero extension: แปลง 8-bit→16/32-bit</li>
+          <li>ระบุ MSB/LSB ของ bit string</li>
+        </ul>
+      `,
+      practice: `
+        <ol>
+          <li>แปลง 202.6875 (ฐาน10) เป็นฐาน2 (เฉลย: 11001010.1011)</li>
+          <li>แปลง 175 (ฐาน10) เป็น 8-bit signed magnitude, 1's comp, 2's comp</li>
+          <li>2's comp 8-bit <code>1111 0011</code> = เลขฐาน10 อะไร</li>
+          <li>บวก 2's comp <code>0010 1010</code> (=42) กับ <code>1101 0110</code> (=-42) ควรได้ 0 ลองบวกจริง</li>
+          <li>Sign-extend <code>1111 0011</code> (-13) ไป 16-bit — เติมอะไร ทำไม</li>
+          <li>Zero-extend ตัวเดียวกันไป 16-bit — ต่างจากข้อ 5 อย่างไร</li>
+        </ol>
+      `,
+      confusion: `
+        <ul>
+          <li>1's complement มีเลข 0 สองแบบ (0000...0 และ 1111...1) แต่ 2's complement มีศูนย์เดียว</li>
+          <li>Range ของ 2's complement ไม่สมมาตร: 8-bit = -128 ถึง +127 (ไม่ใช่ -127 ถึง 127)</li>
+          <li>หา 2's complement ต้อง "complement ก่อน แล้วค่อย+1" ลำดับสลับไม่ได้</li>
+          <li>Sign extension ≠ Zero extension: ใช้ zero extension กับเลขลบ 2's comp จะได้ค่าผิดทันที</li>
+          <li>MSB=บิตซ้ายสุด, LSB=บิตขวาสุด (bit 0) — สลับกันบ่อย</li>
+        </ul>
+      `
+    }
+  },
+  ds: {
+    name: "Data Structures 254251",
+    color:"#ff9c7c",
+    tabs: {
+      summary: `
+        <div class="warn-box">⚠️ ไฟล์ชื่อ "Analysis Stack and Queue" แต่เนื้อหาจริงเป็น Python พื้นฐาน + แนวคิด ADT เท่านั้น ไม่มีการวิเคราะห์ Stack/Queue จริง (Big-O, implementation) — ส่วน "จุดที่น่าจะออกสอบ" ด้าน Stack/Queue ด้านล่างมาจากความรู้มาตรฐานหลักสูตร ไม่ใช่จากสไลด์นี้โดยตรง</div>
+        <h3>แนวคิด ADT เบื้องต้น</h3>
+        <ul>
+          <li>ADT = มุมมองผู้ใช้ (interface) ต่างจาก Data Structure = implementation จริง</li>
+          <li>Set: ไม่มีอันดับ ซ้ำไม่ได้ · List: มีอันดับ ซ้ำได้</li>
+          <li>Queue: FIFO (เข้าก่อนออกก่อน) · Stack: LIFO (เข้าหลังออกก่อน)</li>
+        </ul>
+        <h3>Python พื้นฐานที่ต้องคล่อง</h3>
+        <ul>
+          <li>List: index, concat, repeat, in, len, slicing, append/insert/pop/sort/reverse/del/index/count/remove</li>
+          <li>String (immutable), Tuple (immutable), Set (union/intersection/difference/issubset), Dictionary (keys/values/items/get)</li>
+          <li>Control: while/for/if-elif-else, list comprehension, try/except, function, class (__init__, self, __str__, __add__, __eq__)</li>
+        </ul>
+        <h3>ความรู้มาตรฐาน Stack/Queue (ควรเช็คกับเอกสารจริงของอาจารย์)</h3>
+        <ul>
+          <li>Stack: push/pop/peek/isEmpty/size — ทั้งหมด O(1) ถ้า implement ด้วย list (append/pop ปลาย list)</li>
+          <li>ใช้ตรวจวงเล็บ, แปลง infix→postfix, ประเมิน postfix, function call stack/recursion</li>
+          <li>Queue: enqueue/dequeue/isEmpty/size — ถ้าใช้ list ธรรมดา dequeue (pop(0)) เป็น O(n) ควรใช้ deque แทน</li>
+          <li>ใช้ทำ Hot Potato/Josephus, job scheduling, BFS (บทกราฟทีหลัง)</li>
+        </ul>
+      `,
+      points: `
+        <ul>
+          <li>เขียน/อ่านโค้ด Python พื้นฐาน (list/set/dict/class) — จากสไลด์จริง</li>
+          <li>Stack: ตรวจวงเล็บ, infix→postfix, ประเมิน postfix (ความรู้มาตรฐาน)</li>
+          <li>Queue: FIFO concept, ทำไม list ธรรมดาไม่ efficient สำหรับ dequeue</li>
+        </ul>
+        <div class="warn-box">⚠️ สัปดาห์ 3-7 (Linked List, Stack, Queue, Recursion, Sorting) ไม่มีไฟล์สไลด์เลยสักไฟล์ — เป็นเนื้อหาหลักของสอบกลางภาค ต้องรีบหาเพิ่มก่อน 27 ส.ค.</div>
+      `,
+      practice: `
+        <p><b>Python พื้นฐาน:</b></p>
+        <ol>
+          <li>เขียน class Fraction: __init__, __str__, __add__ (ใช้ gcd), __eq__ (เทียบค่า ไม่ใช่ reference)</li>
+          <li>List comprehension สร้าง list เลขคู่ 0-20</li>
+          <li>ฟังก์ชันหาสมาชิกไม่ซ้ำใน list โดยไม่ใช้ set() ตรงๆ</li>
+        </ol>
+        <p><b>Stack/Queue (มาตรฐาน — เทียบกับสไลด์จริงก่อนสอบ):</b></p>
+        <ol>
+          <li>ใช้ Stack ตรวจ <code>"{[()]}"</code> ว่าวงเล็บถูกคู่/ลำดับไหม</li>
+          <li>แปลง infix <code>(A+B)*(C-D)</code> เป็น postfix ด้วยมือ</li>
+          <li>ประเมิน postfix <code>4 5 6 * +</code> (เฉลย = 34)</li>
+          <li>อธิบายทำไม pop(0) ช้ากว่า pop() ปลาย list</li>
+        </ol>
+      `,
+      confusion: `
+        <ul>
+          <li>ADT (สัญญาการใช้งาน) ≠ Data Structure (วิธีเก็บข้อมูลจริง) — คนละชั้น</li>
+          <li>== เทียบค่า, is เทียบว่าเป็น object เดียวกัน — ต้องเขียน __eq__ เองถ้าอยากเทียบค่า object ที่สร้างเอง</li>
+          <li>List mutable แต่ String/Tuple immutable</li>
+          <li>Stack ใช้ list.append/pop ได้ดี แต่ Queue ที่ efficient ต้องใช้ collections.deque ไม่ใช่ list ธรรมดา</li>
+          <li>Recursion ใช้ call stack ภายใน — เชื่อมกับเรื่อง stack ที่เรียนมาก่อน มักออกเป็นคำถามเชื่อม 2 บท</li>
+        </ul>
+      `
+    }
+  }
+};
+
+// ---------- RENDER ----------
+const nav = document.getElementById('mainNav');
+const main = document.getElementById('mainContent');
+
+const sections = [
+  {id:'overview', label:'📅 ภาพรวม'},
+  {id:'checklist', label:'✅ เช็คลิสเตรียมสอบ'},
+  {id:'stats', label:'📊 สถิติ'},
+  {id:'discrete', label:'🔢 Discrete Math'},
+  {id:'comparch', label:'💻 Comp Arch'},
+  {id:'ds', label:'🗂 Data Structures'}
+];
+
+sections.forEach((s,i)=>{
+  const btn = document.createElement('button');
+  btn.textContent = s.label;
+  btn.onclick = ()=>showSection(s.id);
+  btn.id = 'nav-'+s.id;
+  nav.appendChild(btn);
+});
+
+function showSection(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  localStorage.setItem('studyhub_lastsection', id);
+}
+
+// Overview section
+function renderOverview(){
+  let examHtml = '<table><tr><th>วิชา</th><th>กลางภาค</th><th>ปลายภาค</th></tr>';
+  examRows.forEach(r=> examHtml += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`);
+  examHtml += '</table>';
+
+  let ttHtml = '<table><tr><th>วัน</th><th>เวลา</th><th>วิชา</th><th>ห้อง</th></tr>';
+  timetable.forEach(r=> ttHtml += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`);
+  ttHtml += '</table>';
+
+  return `
+    <div class="card">
+      <h2>ตารางเรียนประจำสัปดาห์</h2>
+      ${ttHtml}
+    </div>
+    <div class="card">
+      <h2>ตารางสอบ (official)</h2>
+      ${examHtml}
+      <div class="warn-box">25 ส.ค. สอบ 2 วิชาวันเดียว: Stats เช้า + Discrete Math เย็น</div>
+    </div>
+    <div class="card">
+      <h2>วันหยุด / งดเรียน</h2>
+      <ul>
+        <li>28, 30 ก.ค. 2569 — วันหยุดราชการ</li>
+        <li>18-20 ส.ค. 2569 — สัปดาห์วิทยาศาสตร์</li>
+        <li>24-28 ส.ค. 2569 — สัปดาห์สอบกลางภาค</li>
+      </ul>
+    </div>
+  `;
+}
+
+// Checklist section
+function renderChecklist(){
+  let html = '';
+  checklistWeeks.forEach((wk, wi)=>{
+    html += `<div class="card"><h2>${wk.title}</h2>`;
+    html += `<div class="progress"><div id="prog-${wi}" style="width:0%"></div></div>`;
+    html += `<div class="checklist">`;
+    wk.items.forEach((item, ii)=>{
+      const key = `chk_${wi}_${ii}`;
+      html += `<label><input type="checkbox" data-key="${key}" data-week="${wi}"><span>${item}</span></label>`;
+    });
+    html += `</div></div>`;
+  });
+  return html;
+}
+
+main.innerHTML = `
+  <section id="sec-overview">${renderOverview()}</section>
+  <section id="sec-checklist">${renderChecklist()}</section>
+  ${Object.keys(courses).map(key=>{
+    const c = courses[key];
+    return `<section id="sec-${key}">
+      <div class="card">
+        <h2 style="color:${c.color}">${c.name}</h2>
+        <div class="subtabs" id="subtabs-${key}">
+          <button data-course="${key}" data-tab="summary" class="stbtn active">สรุปเนื้อหา</button>
+          <button data-course="${key}" data-tab="points" class="stbtn">จุดออกสอบ</button>
+          <button data-course="${key}" data-tab="practice" class="stbtn">โจทย์ฝึก</button>
+          <button data-course="${key}" data-tab="confusion" class="stbtn">จุดที่งง</button>
+        </div>
+        <div class="subpanel active" id="sp-${key}-summary">${c.tabs.summary}</div>
+        <div class="subpanel" id="sp-${key}-points">${c.tabs.points}</div>
+        <div class="subpanel" id="sp-${key}-practice">${c.tabs.practice}</div>
+        <div class="subpanel" id="sp-${key}-confusion">${c.tabs.confusion}</div>
+      </div>
+    </section>`;
+  }).join('')}
+`;
+
+// subtab handling
+document.querySelectorAll('.stbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const course = btn.dataset.course, tab = btn.dataset.tab;
+    document.querySelectorAll(`#subtabs-${course} button`).forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['summary','points','practice','confusion'].forEach(t=>{
+      document.getElementById(`sp-${course}-${t}`).classList.remove('active');
+    });
+    document.getElementById(`sp-${course}-${tab}`).classList.add('active');
+  });
+});
+
+// checklist persistence
+document.querySelectorAll('.checklist input').forEach(cb=>{
+  const key = cb.dataset.key;
+  cb.checked = localStorage.getItem(key) === '1';
+  cb.addEventListener('change', ()=>{
+    localStorage.setItem(key, cb.checked ? '1':'0');
+    updateProgress(cb.dataset.week);
+  });
+});
+function updateProgress(wi){
+  const boxes = document.querySelectorAll(`.checklist input[data-week="${wi}"]`);
+  const total = boxes.length;
+  let done = 0;
+  boxes.forEach(b=>{ if(b.checked) done++; });
+  const pct = total? Math.round(done/total*100) : 0;
+  const bar = document.getElementById('prog-'+wi);
+  if(bar) bar.style.width = pct+'%';
+}
+checklistWeeks.forEach((wk,wi)=>updateProgress(wi));
+
+// initial section
+const last = localStorage.getItem('studyhub_lastsection') || 'overview';
+showSection(last);
+</script>
+</body>
+</html>
